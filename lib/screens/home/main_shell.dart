@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/navigation/app_navigator.dart';
 import '../../core/services/sound_service.dart';
+import '../../models/app_theme_preset.dart';
+import '../../providers/shop_provider.dart';
+import '../../widgets/app_scaffold.dart';
 import '../notes/light_screen.dart';
 import '../notes/notes_home_screen.dart';
 import '../notes/spaces_screen.dart';
@@ -38,6 +42,8 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final index = AppTabs.index.value;
+    context.watch<ShopProvider>();
+    final look = context.ftrTheme;
     final pages = const [
       NotesHomeScreen(),
       LightScreen(),
@@ -48,11 +54,11 @@ class _MainShellState extends State<MainShell> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: pages[index],
+      body: FtrBackground(child: pages[index]),
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.navBar,
-          border: Border(top: BorderSide(color: AppColors.border)),
+        decoration: BoxDecoration(
+          color: look.navBar,
+          border: Border(top: BorderSide(color: look.border)),
         ),
         child: SafeArea(
           top: false,
@@ -85,7 +91,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.primary : AppColors.navInactive;
+    final color = selected ? context.lumenAccent : AppColors.navInactive;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),

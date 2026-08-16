@@ -7,9 +7,11 @@ import '../../core/constants/app_strings.dart';
 import '../../core/navigation/app_navigator.dart';
 import '../../core/notes/lumen_note.dart';
 import '../../core/notes/note_templates.dart';
+import '../../models/app_theme_preset.dart';
 import '../../models/note.dart';
 import '../../providers/notes_provider.dart';
 import '../../providers/shop_provider.dart';
+import '../../widgets/app_ui.dart';
 import '../../widgets/coin_balance_chip.dart';
 import '../../widgets/coin_purchase_sheet.dart';
 import 'note_editor_screen.dart';
@@ -174,7 +176,7 @@ class _NotesHomeScreenState extends State<NotesHomeScreen> {
     final ink = AppColors.ink(context);
 
     return ColoredBox(
-      color: Theme.of(context).scaffoldBackgroundColor,
+      color: Colors.transparent,
       child: SafeArea(
         child: Stack(
           children: [
@@ -189,7 +191,7 @@ class _NotesHomeScreenState extends State<NotesHomeScreen> {
                         Expanded(
                           child: Text(
                             AppStrings.t(context, 'appName'),
-                            style: GoogleFonts.playfairDisplay(fontSize: 28, fontWeight: FontWeight.w600, color: AppColors.primary),
+                            style: GoogleFonts.playfairDisplay(fontSize: 28, fontWeight: FontWeight.w600, color: context.lumenAccent),
                           ),
                         ),
                         CoinBalanceChip(
@@ -221,16 +223,16 @@ class _NotesHomeScreenState extends State<NotesHomeScreen> {
                                 InputChip(
                                   label: Text(notes.spaces.where((s) => s.id == notes.spaceFilter).firstOrNull?.name ?? AppStrings.t(context, 'spaces')),
                                   onDeleted: () => notes.setSpaceFilter(null),
-                                  deleteIconColor: AppColors.primary,
-                                  backgroundColor: AppColors.primarySoft,
+                                  deleteIconColor: context.lumenAccent,
+                                  backgroundColor: context.lumenAccentSoft,
                                   side: BorderSide.none,
                                 ),
                               if (notes.tagFilter != null)
                                 InputChip(
                                   label: Text('#${notes.tagFilter}'),
                                   onDeleted: () => notes.setTagFilter(null),
-                                  deleteIconColor: AppColors.primary,
-                                  backgroundColor: AppColors.primarySoft,
+                                  deleteIconColor: context.lumenAccent,
+                                  backgroundColor: context.lumenAccentSoft,
                                   side: BorderSide.none,
                                 ),
                             ],
@@ -245,10 +247,10 @@ class _NotesHomeScreenState extends State<NotesHomeScreen> {
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                       child: Material(
-                        color: AppColors.primarySoft,
+                        color: context.lumenAccentSoft,
                         borderRadius: BorderRadius.circular(16),
                         child: ListTile(
-                          leading: const Icon(Icons.alarm_rounded, color: AppColors.primary),
+                          leading: Icon(Icons.alarm_rounded, color: context.lumenAccent),
                           title: Text(AppStrings.t(context, 'overdueBanner', {'n': '${notes.due.length}'}), style: GoogleFonts.nunito(fontWeight: FontWeight.w800)),
                           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NoteTrayScreen(tray: NoteTray.due))),
                         ),
@@ -364,14 +366,14 @@ class _CatchField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: AppStrings.t(context, 'catchHint'),
           hintStyle: GoogleFonts.nunito(color: AppColors.textMuted, fontWeight: FontWeight.w600),
-          prefixIcon: const Icon(Icons.wb_sunny_outlined, color: AppColors.primary),
-          suffixIcon: IconButton(onPressed: onSubmit, icon: const Icon(Icons.arrow_upward_rounded, color: AppColors.primary)),
+          prefixIcon: Icon(Icons.wb_sunny_outlined, color: context.lumenAccent),
+          suffixIcon: IconButton(onPressed: onSubmit, icon: Icon(Icons.arrow_upward_rounded, color: context.lumenAccent)),
           filled: true,
           fillColor: Colors.white,
           contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(28), borderSide: const BorderSide(color: AppColors.border)),
           enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(28), borderSide: const BorderSide(color: AppColors.border)),
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(28), borderSide: const BorderSide(color: AppColors.primary, width: 1.4)),
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(28), borderSide: BorderSide(color: context.lumenAccent, width: 1.4)),
         ),
       ),
     );
@@ -391,39 +393,34 @@ class _TodayHero extends StatelessWidget {
     final paper = mood.paper(AppColors.paperAt(note.color, extras: extras));
     final prompt = LumenNote.promptForHour(DateTime.now().hour);
     final progress = LumenNote.progress(note.body);
-    return Material(
-      color: paper,
-      borderRadius: BorderRadius.circular(26),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(26),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(AppStrings.t(context, 'todayPage').toUpperCase(), style: GoogleFonts.nunito(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.4, color: AppColors.primary)),
-              const SizedBox(height: 6),
-              Text(note.title, style: GoogleFonts.nunito(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-              const SizedBox(height: 6),
-              Text(note.body.trim().isEmpty ? prompt : note.snippet, maxLines: 3, overflow: TextOverflow.ellipsis, style: GoogleFonts.nunito(fontSize: 16, height: 1.35, color: AppColors.textPrimary.withValues(alpha: 0.72))),
-              if (progress.total > 0) ...[
-                const SizedBox(height: 14),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: LinearProgressIndicator(
-                    value: progress.done / progress.total,
-                    minHeight: 6,
-                    backgroundColor: Colors.white.withValues(alpha: 0.55),
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(AppStrings.t(context, 'checksLeft', {'done': '${progress.done}', 'total': '${progress.total}'}), style: GoogleFonts.nunito(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
-              ],
-            ],
-          ),
-        ),
+    return LumenPaper(
+      fill: paper,
+      fallbackRadius: 26,
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(AppStrings.t(context, 'todayPage').toUpperCase(), style: GoogleFonts.nunito(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.4, color: context.lumenAccent)),
+          const SizedBox(height: 6),
+          Text(note.title, style: GoogleFonts.nunito(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+          const SizedBox(height: 6),
+          Text(note.body.trim().isEmpty ? prompt : note.snippet, maxLines: 3, overflow: TextOverflow.ellipsis, style: GoogleFonts.nunito(fontSize: 16, height: 1.35, color: AppColors.textPrimary.withValues(alpha: 0.72))),
+          if (progress.total > 0) ...[
+            const SizedBox(height: 14),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: progress.done / progress.total,
+                minHeight: 6,
+                backgroundColor: Colors.white.withValues(alpha: 0.55),
+                color: context.lumenAccent,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(AppStrings.t(context, 'checksLeft', {'done': '${progress.done}', 'total': '${progress.total}'}), style: GoogleFonts.nunito(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+          ],
+        ],
       ),
     );
   }
@@ -444,11 +441,11 @@ class _FilterChip extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : Colors.white,
+          color: selected ? context.lumenAccent : Colors.white,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: selected ? AppColors.primary : AppColors.border),
+          border: Border.all(color: selected ? context.lumenAccent : AppColors.border),
         ),
-        child: Text(label, style: GoogleFonts.nunito(fontWeight: FontWeight.w800, color: selected ? Colors.white : AppColors.textPrimary)),
+        child: Text(label, style: GoogleFonts.nunito(fontWeight: FontWeight.w800, color: selected ? context.lumenOnAccent : AppColors.textPrimary)),
       ),
     );
   }
@@ -495,7 +492,7 @@ class _FabMenu extends StatelessWidget {
         ],
         FloatingActionButton(
           onPressed: onToggle,
-          backgroundColor: AppColors.primary,
+          backgroundColor: context.lumenAccent,
           foregroundColor: AppColors.onGold,
           child: Icon(open ? Icons.close_rounded : Icons.add_rounded),
         ),
@@ -521,7 +518,7 @@ class _MiniFab extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 18, color: AppColors.primary),
+            Icon(icon, size: 18, color: context.lumenAccent),
             const SizedBox(width: 8),
             Text(label, style: GoogleFonts.nunito(fontWeight: FontWeight.w800)),
           ],
@@ -576,26 +573,21 @@ class _NoteCard extends StatelessWidget {
 
     return Opacity(
       opacity: 0.72 + warmth * 0.28,
-      child: Material(
-        color: paper,
-        borderRadius: BorderRadius.circular(22),
-        child: InkWell(
-          onTap: onTap,
-          onLongPress: onHold,
-          borderRadius: BorderRadius.circular(22),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-            child: Column(
+      child: LumenPaper(
+        fill: paper,
+        onTap: onTap,
+        onLongPress: onHold,
+        child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
                     if (note.pinned) ...[
-                      const Icon(Icons.push_pin_rounded, size: 14, color: AppColors.primary),
+                      Icon(Icons.push_pin_rounded, size: 14, color: context.lumenAccent),
                       const SizedBox(width: 6),
                     ],
                     if (note.flagged) ...[
-                      const Icon(Icons.flag_rounded, size: 14, color: AppColors.primary),
+                      Icon(Icons.flag_rounded, size: 14, color: context.lumenAccent),
                       const SizedBox(width: 6),
                     ],
                     if (note.locked) ...[
@@ -612,7 +604,7 @@ class _NoteCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 6),
-                Text(LumenNote.warmthLabel(warmth), style: GoogleFonts.nunito(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.primary.withValues(alpha: 0.85))),
+                Text(LumenNote.warmthLabel(warmth), style: GoogleFonts.nunito(fontSize: 11, fontWeight: FontWeight.w800, color: context.lumenAccent.withValues(alpha: 0.85))),
                 if (checks.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   for (final line in checks.take(3))
@@ -620,7 +612,7 @@ class _NoteCard extends StatelessWidget {
                       padding: const EdgeInsets.only(bottom: 4),
                       child: Row(
                         children: [
-                          Icon(line.checked ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded, size: 16, color: AppColors.primary),
+                          Icon(line.checked ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded, size: 16, color: context.lumenAccent),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
@@ -646,8 +638,6 @@ class _NoteCard extends StatelessWidget {
               ],
             ),
           ),
-        ),
-      ),
-    );
+        );
   }
 }

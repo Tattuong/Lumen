@@ -45,6 +45,9 @@ class ShopCatalog {
   static const String defaultBackgroundId = 'bg_default';
   static const String defaultSkinId = 'skin_default';
 
+  static bool isDefaultId(String id) =>
+      id == defaultThemeId || id == defaultBackgroundId || id == defaultSkinId;
+
   static const List<ShopItem> items = [
     ShopItem(
       id: 'remove_ads',

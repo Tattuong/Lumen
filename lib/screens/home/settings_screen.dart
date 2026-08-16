@@ -8,7 +8,9 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../models/note.dart';
 import '../../providers/notes_provider.dart';
+import '../../providers/shop_provider.dart';
 import '../../providers/theme_provider.dart';
+import '../../widgets/app_toast.dart';
 import '../../widgets/app_ui.dart';
 import '../notes/note_tray_screen.dart';
 import '../privacy_policy_screen.dart';
@@ -31,7 +33,7 @@ class SettingsScreen extends StatelessWidget {
         children: [
           Text(
             AppStrings.t(context, 'you'),
-            style: AppTypography.playfair(size: 30, color: AppColors.ink(context)),
+            style: AppTypography.playfair(size: 30, color: context.lumenAccent),
           ),
           const SizedBox(height: 16),
           Text(AppStrings.t(context, 'statsNotes', {'n': '${notes.notesThisWeek}'}), style: AppTypography.labelBold(size: 15, color: AppColors.ink(context))),
@@ -123,6 +125,16 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           _SettingsTile(
+            icon: Icons.restart_alt_rounded,
+            title: AppStrings.t(context, 'resetDefault'),
+            surfaceColor: ftr.surface,
+            subtitle: AppStrings.t(context, 'resetDefaultDesc'),
+            onTap: () async {
+              await context.read<ShopProvider>().resetLookToDefault();
+              if (context.mounted) AppToast.show(context, title: AppStrings.t(context, 'applied'));
+            },
+          ),
+          _SettingsTile(
             icon: Icons.privacy_tip_outlined,
             title: AppStrings.t(context, 'privacyPolicy'),
             surfaceColor: ftr.surface,
@@ -160,16 +172,19 @@ class _SettingsTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ftr = context.ftrTheme;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: ftr.surfaceCard(radius: 16, elevated: false),
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: LumenPaper(
+        fill: surfaceColor ?? ftr.surface,
+        fallbackRadius: 16,
+        padding: EdgeInsets.zero,
         onTap: onTap,
-        leading: Icon(icon, color: ftr.isPremium ? ftr.glowColor : ftr.primaryLight),
-        title: Text(title, style: AppTypography.labelBold(size: 15, color: AppColors.textPrimary)),
-        subtitle: subtitle != null ? Text(subtitle!, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)) : null,
-        trailing: trailing ?? (onTap != null ? const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted) : null),
+        child: ListTile(
+          leading: Icon(icon, color: ftr.isPremium ? ftr.glowColor : ftr.primary),
+          title: Text(title, style: AppTypography.labelBold(size: 15, color: AppColors.textPrimary)),
+          subtitle: subtitle != null ? Text(subtitle!, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)) : null,
+          trailing: trailing ?? (onTap != null ? const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted) : null),
+        ),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../core/constants/app_colors.dart';
 import '../models/app_theme_preset.dart';
+import '../models/shop_item.dart';
 import '../providers/shop_provider.dart';
 import 'app_ui.dart';
 
@@ -18,7 +19,8 @@ class FtrBackground extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        DecoratedBox(decoration: BoxDecoration(gradient: bg.gradient)),
+        if (bg.id != ShopCatalog.defaultBackgroundId)
+          DecoratedBox(decoration: BoxDecoration(gradient: bg.gradient)),
         if (ftr.isPremium) ...[
           Positioned.fill(
             child: DecoratedBox(

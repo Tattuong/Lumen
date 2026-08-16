@@ -62,7 +62,7 @@ class ShopProvider extends ChangeNotifier {
   ShopItem? get nextUnlockItem {
     ShopItem? cheapest;
     for (final item in ShopCatalog.items) {
-      if (_ownedItems.contains(item.id)) continue;
+      if (ownsItem(item.id) || item.price <= 0) continue;
       if (cheapest == null || item.price < cheapest.price) cheapest = item;
     }
     return cheapest;
@@ -145,14 +145,6 @@ class ShopProvider extends ChangeNotifier {
     _processedPurchaseIds = processed?.toSet() ?? {};
     _loginStreak = await StorageService.instance.getInt(_loginStreakKey) ?? 0;
     _firstPurchaseBonusAvailable = !(await StorageService.instance.getBool(_firstPurchaseBonusKey) ?? false);
-    if (_coins < 1000) {
-      _coins = 1000;
-      await StorageService.instance.saveInt(_coinsKey, _coins);
-    }
-    if (_loginStreak < 5) {
-      _loginStreak = 5;
-      await StorageService.instance.saveInt(_loginStreakKey, _loginStreak);
-    }
   }
 
   Future<void> _saveLocal() async {
@@ -164,7 +156,15 @@ class ShopProvider extends ChangeNotifier {
     await StorageService.instance.saveStringList(_processedPurchasesKey, _processedPurchaseIds.toList());
   }
 
-  bool ownsItem(String id) => _ownedItems.contains(id);
+  bool ownsItem(String id) => ShopCatalog.isDefaultId(id) || _ownedItems.contains(id);
+
+  Future<void> resetLookToDefault() async {
+    _activeThemeId = ShopCatalog.defaultThemeId;
+    _activeBackgroundId = ShopCatalog.defaultBackgroundId;
+    _activeSkinId = ShopCatalog.defaultSkinId;
+    await _saveLocal();
+    notifyListeners();
+  }
 
   ShopPurchaseResult buyWithCoins(String itemId) {
     final item = ShopCatalog.find(itemId);

@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/notes/lumen_note.dart';
+import '../../models/app_theme_preset.dart';
 import '../../models/note.dart';
 import '../../providers/notes_provider.dart';
 import '../../providers/shop_provider.dart';
@@ -210,7 +211,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                               padding: const EdgeInsets.symmetric(vertical: 6),
                               child: Row(
                                 children: [
-                                  Icon(checks[i].checked ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded, color: AppColors.primary),
+                                  Icon(checks[i].checked ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded, color: context.lumenAccent),
                                   const SizedBox(width: 10),
                                   Expanded(
                                     child: Text(
@@ -250,8 +251,8 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                               _kind = NoteKind.list;
                               _dirty = true;
                             }),
-                            icon: const Icon(Icons.checklist_rounded, color: AppColors.primary),
-                            label: Text(AppStrings.t(context, 'makeList'), style: GoogleFonts.nunito(fontWeight: FontWeight.w800, color: AppColors.primary)),
+                            icon: Icon(Icons.checklist_rounded, color: context.lumenAccent),
+                            label: Text(AppStrings.t(context, 'makeList'), style: GoogleFonts.nunito(fontWeight: FontWeight.w800, color: context.lumenAccent)),
                           ),
                           TextButton.icon(
                             onPressed: () => setState(() {
@@ -259,8 +260,8 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                               _kind = NoteKind.list;
                               _dirty = true;
                             }),
-                            icon: const Icon(Icons.add_box_outlined, color: AppColors.primary),
-                            label: Text(AppStrings.t(context, 'addCheck'), style: GoogleFonts.nunito(fontWeight: FontWeight.w800, color: AppColors.primary)),
+                            icon: Icon(Icons.add_box_outlined, color: context.lumenAccent),
+                            label: Text(AppStrings.t(context, 'addCheck'), style: GoogleFonts.nunito(fontWeight: FontWeight.w800, color: context.lumenAccent)),
                           ),
                         ],
                       ),
@@ -281,7 +282,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                                 _dirty = true;
                               }),
                               labelStyle: GoogleFonts.nunito(fontWeight: FontWeight.w800, color: ink),
-                              side: BorderSide(color: _mood == mood.id ? AppColors.primary : AppColors.border),
+                              side: BorderSide(color: _mood == mood.id ? context.lumenAccent : AppColors.border),
                               backgroundColor: Colors.white.withValues(alpha: 0.4),
                             ),
                         ],
@@ -303,7 +304,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                                   color: AppColors.paperAt(i, extras: context.read<ShopProvider>().hasPaperPack),
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: _color == i ? AppColors.primary : AppColors.textPrimary.withValues(alpha: 0.12),
+                                    color: _color == i ? context.lumenAccent : AppColors.textPrimary.withValues(alpha: 0.12),
                                     width: _color == i ? 2.5 : 1,
                                   ),
                                 ),
@@ -326,12 +327,12 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                                     _spaceId = space.id;
                                     _dirty = true;
                                   }),
-                                  selectedColor: AppColors.primarySoft,
+                                  selectedColor: context.lumenAccentSoft,
                                   labelStyle: GoogleFonts.nunito(
                                     fontWeight: FontWeight.w700,
                                     color: ink,
                                   ),
-                                  side: BorderSide(color: _spaceId == space.id ? AppColors.primary : AppColors.border),
+                                  side: BorderSide(color: _spaceId == space.id ? context.lumenAccent : AppColors.border),
                                   backgroundColor: Colors.white.withValues(alpha: 0.45),
                                 ),
                               ),
@@ -342,7 +343,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                       Text(AppStrings.t(context, 'wordCount', {'n': '${'${_title.text} ${_body.text}'.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length}'}), style: GoogleFonts.nunito(color: ink.withValues(alpha: 0.45), fontSize: 13)),
                       Text(AppStrings.t(context, 'tagHint'), style: GoogleFonts.nunito(color: ink.withValues(alpha: 0.4), fontSize: 13)),
                       if (_remindAt != null)
-                        Text('${AppStrings.t(context, 'remind')}  ${_remindAt!.month}/${_remindAt!.day} ${_remindAt!.hour.toString().padLeft(2, '0')}:${_remindAt!.minute.toString().padLeft(2, '0')}', style: GoogleFonts.nunito(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.w700)),
+                        Text('${AppStrings.t(context, 'remind')}  ${_remindAt!.month}/${_remindAt!.day} ${_remindAt!.hour.toString().padLeft(2, '0')}:${_remindAt!.minute.toString().padLeft(2, '0')}', style: GoogleFonts.nunito(color: context.lumenAccent, fontSize: 13, fontWeight: FontWeight.w700)),
                       Text(AppStrings.t(context, 'editedJustNow'), style: GoogleFonts.nunito(color: ink.withValues(alpha: 0.45), fontSize: 13)),
                     ],
                   ),

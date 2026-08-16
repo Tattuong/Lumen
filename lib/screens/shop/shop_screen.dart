@@ -4,13 +4,15 @@ import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
+import '../../models/app_theme_preset.dart';
 import '../../models/shop_item.dart';
 import '../../providers/shop_provider.dart';
 import '../../widgets/app_toast.dart';
+import '../../widgets/app_ui.dart';
 import '../../widgets/coin_balance_chip.dart';
 import '../../widgets/coin_purchase_sheet.dart';
 
-enum ShopRewardsTab { all, premium, themes, backgrounds, skins, features }
+enum ShopRewardsTab { themes, backgrounds, skins, features }
 
 class ShopScreen extends StatefulWidget {
   final ShopRewardsTab? initialTab;
@@ -22,12 +24,42 @@ class ShopScreen extends StatefulWidget {
 }
 
 class _ShopScreenState extends State<ShopScreen> {
+  late ShopRewardsTab _tab;
+
+  @override
+  void initState() {
+    super.initState();
+    _tab = widget.initialTab ?? ShopRewardsTab.themes;
+  }
+
+  List<ShopItem> get _items {
+    return ShopCatalog.items.where((item) {
+      return switch (_tab) {
+        ShopRewardsTab.themes => item.category == ShopItemCategory.themes,
+        ShopRewardsTab.backgrounds => item.category == ShopItemCategory.backgrounds,
+        ShopRewardsTab.skins => item.category == ShopItemCategory.skins,
+        ShopRewardsTab.features =>
+          item.category == ShopItemCategory.features || item.category == ShopItemCategory.premium,
+      };
+    }).toList();
+  }
+
+  String get _tabTitle {
+    return switch (_tab) {
+      ShopRewardsTab.themes => AppStrings.t(context, 'shopMenuThemes'),
+      ShopRewardsTab.backgrounds => AppStrings.t(context, 'shopMenuBackgrounds'),
+      ShopRewardsTab.skins => AppStrings.t(context, 'shopMenuSkins'),
+      ShopRewardsTab.features => AppStrings.t(context, 'shopMenuFeatures'),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final shop = context.watch<ShopProvider>();
+    final items = _items;
 
     return ColoredBox(
-      color: Theme.of(context).scaffoldBackgroundColor,
+      color: Colors.transparent,
       child: SafeArea(
         bottom: false,
         child: CustomScrollView(
@@ -41,7 +73,7 @@ class _ShopScreenState extends State<ShopScreen> {
                     Expanded(
                       child: Text(
                         AppStrings.t(context, 'shop'),
-                        style: GoogleFonts.playfairDisplay(fontSize: 28, fontWeight: FontWeight.w600, color: AppColors.primary),
+                        style: GoogleFonts.playfairDisplay(fontSize: 28, fontWeight: FontWeight.w600, color: context.lumenAccent),
                       ),
                     ),
                     CoinBalanceChip(onTap: () => CoinPurchaseSheet.show(context)),
@@ -57,10 +89,45 @@ class _ShopScreenState extends State<ShopScreen> {
             ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(22, 22, 22, 10),
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _ShopTab(
+                        label: AppStrings.t(context, 'shopMenuThemes'),
+                        selected: _tab == ShopRewardsTab.themes,
+                        onTap: () => setState(() => _tab = ShopRewardsTab.themes),
+                      ),
+                      const SizedBox(width: 8),
+                      _ShopTab(
+                        label: AppStrings.t(context, 'shopMenuBackgrounds'),
+                        selected: _tab == ShopRewardsTab.backgrounds,
+                        onTap: () => setState(() => _tab = ShopRewardsTab.backgrounds),
+                      ),
+                      const SizedBox(width: 8),
+                      _ShopTab(
+                        label: AppStrings.t(context, 'shopMenuSkins'),
+                        selected: _tab == ShopRewardsTab.skins,
+                        onTap: () => setState(() => _tab = ShopRewardsTab.skins),
+                      ),
+                      const SizedBox(width: 8),
+                      _ShopTab(
+                        label: AppStrings.t(context, 'shopMenuFeatures'),
+                        selected: _tab == ShopRewardsTab.features,
+                        onTap: () => setState(() => _tab = ShopRewardsTab.features),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(22, 18, 22, 10),
                 child: Text(
-                  AppStrings.t(context, 'shopCatalog'),
-                  style: GoogleFonts.nunito(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.primary, letterSpacing: 0.4),
+                  _tabTitle,
+                  style: GoogleFonts.nunito(fontSize: 13, fontWeight: FontWeight.w800, color: context.lumenAccent, letterSpacing: 0.4),
                 ),
               ),
             ),
@@ -75,11 +142,11 @@ class _ShopScreenState extends State<ShopScreen> {
                 ),
                 delegate: SliverChildBuilderDelegate(
                   (_, i) => _DeskPaper(
-                    item: ShopCatalog.items[i],
+                    item: items[i],
                     shop: shop,
                     paper: _deskPaper(i),
                   ),
-                  childCount: ShopCatalog.items.length,
+                  childCount: items.length,
                 ),
               ),
             ),
@@ -95,6 +162,37 @@ class _ShopScreenState extends State<ShopScreen> {
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ShopTab extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _ShopTab({required this.label, required this.selected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? context.lumenAccent : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: selected ? context.lumenAccent : AppColors.border),
+        ),
+        child: Text(
+          label,
+          style: GoogleFonts.nunito(
+            fontWeight: FontWeight.w800,
+            color: selected ? context.lumenOnAccent : AppColors.textPrimary,
+          ),
         ),
       ),
     );
@@ -132,12 +230,9 @@ class _TodayPaperState extends State<_TodayPaper> {
   @override
   Widget build(BuildContext context) {
     final shop = context.watch<ShopProvider>();
-    return Material(
-      color: AppColors.papers[0],
-      borderRadius: BorderRadius.circular(22),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-        child: Column(
+    return LumenPaper(
+      fill: AppColors.papers[0],
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(AppStrings.t(context, 'shopToday'), style: GoogleFonts.nunito(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
@@ -176,7 +271,6 @@ class _TodayPaperState extends State<_TodayPaper> {
             ),
           ],
         ),
-      ),
     );
   }
 }
@@ -234,37 +328,31 @@ class _DeskPaper extends StatelessWidget {
     final active = _ShopActions.isActive(shop, item);
 
     return SizedBox.expand(
-      child: Material(
-      color: paper,
-      borderRadius: BorderRadius.circular(22),
-      child: InkWell(
+      child: LumenPaper(
+        fill: paper,
+        padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
         onTap: owned && _ShopActions.canApply(item) && !active ? () => _ShopActions.apply(context, shop, item) : null,
-        borderRadius: BorderRadius.circular(22),
-          child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                AppStrings.t(context, item.nameKey),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.nunito(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary, height: 1.2),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                AppStrings.t(context, item.descKey),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.nunito(fontSize: 13, height: 1.35, fontWeight: FontWeight.w500, color: AppColors.textPrimary.withValues(alpha: 0.55)),
-              ),
-              const Spacer(),
-              _Seal(item: item, shop: shop, owned: owned, active: active),
-            ],
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              AppStrings.t(context, item.nameKey),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.nunito(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary, height: 1.2),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              AppStrings.t(context, item.descKey),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.nunito(fontSize: 13, height: 1.35, fontWeight: FontWeight.w500, color: AppColors.textPrimary.withValues(alpha: 0.55)),
+            ),
+            const Spacer(),
+            _Seal(item: item, shop: shop, owned: owned, active: active),
+          ],
         ),
       ),
-    ),
     );
   }
 }

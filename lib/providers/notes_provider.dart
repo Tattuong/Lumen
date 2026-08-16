@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-import '../core/notes/demo_seed.dart';
 import '../core/notes/lumen_note.dart';
 import '../core/notes/note_templates.dart';
 import '../core/services/storage_service.dart';
@@ -142,22 +141,16 @@ class NotesProvider extends ChangeNotifier {
     }
     _tomorrowLine = await StorageService.instance.getString(_tomorrowLineKey);
     _tomorrowFor = await StorageService.instance.getString(_tomorrowForKey);
-    final seeded = await StorageService.instance.getBool(DemoSeed.flagKey) ?? false;
-    if (!seeded) {
-      final ids = _notes.map((n) => n.id).toSet();
-      for (final note in DemoSeed.notes()) {
-        if (ids.contains(note.id)) {
-          final i = _notes.indexWhere((n) => n.id == note.id);
-          if (i >= 0) _notes[i] = note;
-        } else {
-          _notes.add(note);
-        }
+    final seeded = await StorageService.instance.getBool('lmn_demo_seed') ?? false;
+    if (seeded) {
+      _notes.removeWhere((n) => n.id.startsWith('seed_'));
+      if (_tomorrowLine == 'Call the studio at 9.') {
+        _tomorrowLine = null;
+        _tomorrowFor = null;
+        await StorageService.instance.remove(_tomorrowLineKey);
+        await StorageService.instance.remove(_tomorrowForKey);
       }
-      _tomorrowLine = DemoSeed.tomorrowLine;
-      _tomorrowFor = LumenNote.dayKey(DateTime.now().add(const Duration(days: 1)));
-      await StorageService.instance.saveString(_tomorrowLineKey, _tomorrowLine!);
-      await StorageService.instance.saveString(_tomorrowForKey, _tomorrowFor!);
-      await StorageService.instance.saveBool(DemoSeed.flagKey, true);
+      await StorageService.instance.remove('lmn_demo_seed');
     }
     ensureToday();
     await _deliverTomorrow();

@@ -302,6 +302,49 @@ class AppSectionHeader extends StatelessWidget {
   }
 }
 
+class LumenPaper extends StatelessWidget {
+  final Color fill;
+  final Widget child;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+  final EdgeInsetsGeometry padding;
+  final double fallbackRadius;
+
+  const LumenPaper({
+    super.key,
+    required this.fill,
+    required this.child,
+    this.onTap,
+    this.onLongPress,
+    this.padding = const EdgeInsets.fromLTRB(16, 16, 16, 14),
+    this.fallbackRadius = 22,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final skin = context.watch<ShopProvider>().activeCardStyle;
+    final accent = context.lumenAccent;
+    final r = skin.paperRadius(fallbackRadius);
+    final decoration = skin.lookDecoration(fill: fill, accent: accent, radius: r);
+    final content = Padding(padding: padding, child: child);
+    if (onTap == null && onLongPress == null) {
+      return DecoratedBox(decoration: decoration, child: content);
+    }
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        decoration: decoration,
+        child: InkWell(
+          onTap: onTap,
+          onLongPress: onLongPress,
+          borderRadius: BorderRadius.circular(r),
+          child: content,
+        ),
+      ),
+    );
+  }
+}
+
 class AppGlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;

@@ -32,15 +32,14 @@ class FtrTheme extends ThemeExtension<FtrTheme> {
   factory FtrTheme.fromPreset(AppThemePreset preset) {
     final surfaceElevated = Color.lerp(preset.surface, Colors.white, 0.07) ?? preset.surface;
     final border = Color.lerp(preset.primary, preset.surface, 0.55)?.withValues(alpha: 0.55) ?? AppColors.border;
-    final navBar = Color.lerp(preset.darkBackground, preset.surface, 0.35) ?? AppColors.navBar;
     return FtrTheme(
       primary: preset.primary,
       primaryLight: preset.primaryLight,
       surface: preset.surface,
       surfaceElevated: surfaceElevated,
       border: border,
-      navBar: navBar,
-      navActive: preset.primaryLight,
+      navBar: preset.surface,
+      navActive: preset.primary,
       glowColor: preset.glowColor,
       balanceGradient: preset.balanceGradient,
       isPremium: preset.isPremium,
@@ -160,6 +159,11 @@ class FtrTheme extends ThemeExtension<FtrTheme> {
 
 extension FtrThemeContext on BuildContext {
   FtrTheme get ftrTheme => Theme.of(this).extension<FtrTheme>() ?? FtrTheme.fallback;
+
+  Color get lumenAccent => Theme.of(this).colorScheme.primary;
+  Color get lumenOnAccent => Theme.of(this).colorScheme.onPrimary;
+  Color get lumenAccentSoft =>
+      Color.lerp(Theme.of(this).scaffoldBackgroundColor, lumenAccent, 0.2) ?? lumenAccent;
 }
 
 class AppThemePreset {
@@ -193,8 +197,8 @@ class AppThemePreset {
 
   ThemeData lightTheme() => _buildTheme(
         brightness: Brightness.light,
-        scaffold: AppColors.lightBackground,
-        surfaceColor: AppColors.lightSurface,
+        scaffold: background,
+        surfaceColor: surface,
         onSurface: AppColors.lightTextPrimary,
       );
 
@@ -229,7 +233,7 @@ class AppThemePreset {
             )
           : ColorScheme.light(
               primary: primary,
-              onPrimary: Colors.white,
+              onPrimary: AppColors.onGold,
               secondary: primaryLight,
               tertiary: primaryLight,
               surface: surfaceColor,
@@ -261,12 +265,12 @@ class AppThemePreset {
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: primary,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onGold,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: primary,
-          foregroundColor: Colors.white,
+          foregroundColor: AppColors.onGold,
         ),
       ),
       extensions: [FtrTheme.fromPreset(this)],
@@ -319,10 +323,10 @@ class AppThemePresets {
 
   static const gold = AppThemePreset(
     id: 'theme_gold',
-    primary: Color(0xFFC6A46A),
-    primaryLight: Color(0xFFE4D2A4),
-    background: Color(0xFFF6F0E4),
-    surface: Color(0xFFFAF6EF),
+    primary: Color(0xFFC48A2A),
+    primaryLight: Color(0xFFE8C56A),
+    background: Color(0xFFF8EEDC),
+    surface: Color(0xFFFFF6E8),
     darkBackground: Color(0xFF12100C),
     darkSurface: Color(0xFF1C1914),
     glowColor: Color(0xFFE4D2A4),
@@ -390,16 +394,16 @@ class AppBackground {
   static const forest = AppBackground(
     id: 'bg_forest',
     gradient: LinearGradient(
-      colors: [Color(0xFFE8E6D8), Color(0xFFF3F0E6), Color(0xFFD8D6C4)],
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
+      colors: [Color(0xFFDCE6C8), Color(0xFFF1EFE4), Color(0xFFC5D4A8)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
     ),
   );
 
   static const aurora = AppBackground(
     id: 'bg_aurora',
     gradient: LinearGradient(
-      colors: [Color(0xFFE6E4DC), Color(0xFFF2EFEA), Color(0xFFD8D4CC)],
+      colors: [Color(0xFFD8D4EC), Color(0xFFF4F0EA), Color(0xFFC8E0DC)],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     ),
@@ -408,7 +412,7 @@ class AppBackground {
   static const sunset = AppBackground(
     id: 'bg_sunset',
     gradient: LinearGradient(
-      colors: [Color(0xFFECE4D6), Color(0xFFF6F0E4), Color(0xFFE4D2B8)],
+      colors: [Color(0xFFF6D8B8), Color(0xFFF8F0E4), Color(0xFFE8B898)],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     ),
@@ -467,6 +471,40 @@ class CardStyle {
   };
 
   static CardStyle get(String? id) => byId[id] ?? defaultStyle;
+
+  double paperRadius([double fallback = 22]) => id == 'skin_default' ? fallback : borderRadius;
+
+  BoxDecoration lookDecoration({
+    required Color fill,
+    required Color accent,
+    double? radius,
+  }) {
+    final r = radius ?? paperRadius();
+    if (glassEffect) {
+      return BoxDecoration(
+        color: fill.withValues(alpha: 0.78),
+        borderRadius: BorderRadius.circular(r),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.72), width: 1.2),
+        boxShadow: [
+          BoxShadow(color: accent.withValues(alpha: 0.14), blurRadius: 20, offset: const Offset(0, 8)),
+        ],
+      );
+    }
+    if (neonGlow) {
+      return BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(r),
+        border: Border.all(color: accent, width: 1.6),
+        boxShadow: [
+          BoxShadow(color: accent.withValues(alpha: 0.3), blurRadius: 16, spreadRadius: -2),
+        ],
+      );
+    }
+    return BoxDecoration(
+      color: fill,
+      borderRadius: BorderRadius.circular(r),
+    );
+  }
 
   BoxDecoration gameCardDecoration({
     required Color fill,

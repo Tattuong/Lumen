@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/navigation/app_navigator.dart';
+import '../../models/app_theme_preset.dart';
 import '../../models/note.dart';
 import '../../providers/notes_provider.dart';
 import '../../providers/shop_provider.dart';
@@ -77,7 +78,7 @@ class SpacesScreen extends StatelessWidget {
     final notes = context.watch<NotesProvider>();
 
     return ColoredBox(
-      color: Theme.of(context).scaffoldBackgroundColor,
+      color: Colors.transparent,
       child: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
@@ -87,11 +88,11 @@ class SpacesScreen extends StatelessWidget {
                 Expanded(
                   child: Text(
                     AppStrings.t(context, 'spaces'),
-                    style: GoogleFonts.playfairDisplay(fontSize: 30, fontWeight: FontWeight.w600, color: AppColors.primary),
+                    style: GoogleFonts.playfairDisplay(fontSize: 30, fontWeight: FontWeight.w600, color: context.lumenAccent),
                   ),
                 ),
                 Material(
-                  color: AppColors.primary,
+                  color: context.lumenAccent,
                   shape: const CircleBorder(),
                   child: InkWell(
                     customBorder: const CircleBorder(),
@@ -151,10 +152,11 @@ class _TomorrowStack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final face = context.lumenAccent;
     return _PaperStack(
-      face: const Color(0xFFC6A46A),
-      mid: const Color(0xFFB89458),
-      back: const Color(0xFFA07F46),
+      face: face,
+      mid: Color.lerp(face, const Color(0xFF5A4A38), 0.18)!,
+      back: Color.lerp(face, const Color(0xFF5A4A38), 0.32)!,
       onTap: onTap,
       child: Row(
         children: [
@@ -257,6 +259,8 @@ class _PaperStack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final skin = context.watch<ShopProvider>().activeCardStyle;
+    final r = skin.paperRadius(18);
     return SizedBox(
       height: 92,
       child: Stack(
@@ -267,7 +271,7 @@ class _PaperStack extends StatelessWidget {
             top: 16,
             bottom: 0,
             child: DecoratedBox(
-              decoration: BoxDecoration(color: back, borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(color: back, borderRadius: BorderRadius.circular(r - 2)),
             ),
           ),
           Positioned(
@@ -276,7 +280,7 @@ class _PaperStack extends StatelessWidget {
             top: 8,
             bottom: 6,
             child: DecoratedBox(
-              decoration: BoxDecoration(color: mid, borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(color: mid, borderRadius: BorderRadius.circular(r - 2)),
             ),
           ),
           Positioned(
@@ -286,13 +290,21 @@ class _PaperStack extends StatelessWidget {
             bottom: 12,
             child: Material(
               color: face,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(r),
               child: InkWell(
                 onTap: onTap,
-                borderRadius: BorderRadius.circular(18),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 16, 16, 16),
-                  child: child,
+                borderRadius: BorderRadius.circular(r),
+                child: DecoratedBox(
+                  decoration: skin.neonGlow
+                      ? BoxDecoration(
+                          borderRadius: BorderRadius.circular(r),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 1.4),
+                        )
+                      : const BoxDecoration(),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 16, 16, 16),
+                    child: child,
+                  ),
                 ),
               ),
             ),

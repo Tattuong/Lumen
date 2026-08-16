@@ -6,8 +6,10 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/navigation/app_navigator.dart';
 import '../../core/notes/lumen_note.dart';
+import '../../models/app_theme_preset.dart';
 import '../../models/note.dart';
 import '../../providers/notes_provider.dart';
+import '../../widgets/app_ui.dart';
 import 'note_editor_screen.dart';
 
 class LightScreen extends StatelessWidget {
@@ -26,7 +28,7 @@ class LightScreen extends StatelessWidget {
     final days = _week(notes);
 
     return ColoredBox(
-      color: Theme.of(context).scaffoldBackgroundColor,
+      color: Colors.transparent,
       child: SafeArea(
         child: CustomScrollView(
           physics: const BouncingScrollPhysics(),
@@ -39,7 +41,7 @@ class LightScreen extends StatelessWidget {
                   children: [
                     Text(
                       AppStrings.t(context, 'light'),
-                      style: GoogleFonts.playfairDisplay(fontSize: 28, fontWeight: FontWeight.w600, color: AppColors.primary),
+                      style: GoogleFonts.playfairDisplay(fontSize: 28, fontWeight: FontWeight.w600, color: context.lumenAccent),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -53,15 +55,12 @@ class LightScreen extends StatelessWidget {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
-                child: Material(
-                  color: AppColors.papers[0],
-                  borderRadius: BorderRadius.circular(22),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-                    child: Column(
+                child: LumenPaper(
+                  fill: AppColors.papers[0],
+                  child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(AppStrings.t(context, 'lightWeek'), style: GoogleFonts.nunito(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                        Text(AppStrings.t(context, 'lightWeek'), style: GoogleFonts.nunito(fontSize: 13, fontWeight: FontWeight.w800, color: context.lumenAccent)),
                         const SizedBox(height: 16),
                         SizedBox(
                           height: 92,
@@ -77,7 +76,6 @@ class LightScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                  ),
                 ),
               ),
             ),
@@ -98,34 +96,28 @@ class LightScreen extends StatelessWidget {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                child: Material(
-                  color: AppColors.primarySoft,
-                  borderRadius: BorderRadius.circular(22),
-                  child: InkWell(
-                    onTap: () => _open(context, notes.ensureToday()),
-                    borderRadius: BorderRadius.circular(22),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(AppStrings.t(context, 'statsStreak', {'n': '${notes.todayStreak}'}), style: GoogleFonts.nunito(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-                                const SizedBox(height: 4),
-                                Text(AppStrings.t(context, 'lightOpenToday'), style: GoogleFonts.nunito(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
-                              ],
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
-                            child: Text(AppStrings.t(context, 'todayPage'), style: GoogleFonts.nunito(fontWeight: FontWeight.w800, fontSize: 12)),
-                          ),
-                        ],
+                child: LumenPaper(
+                  fill: context.lumenAccentSoft,
+                  onTap: () => _open(context, notes.ensureToday()),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(AppStrings.t(context, 'statsStreak', {'n': '${notes.todayStreak}'}), style: GoogleFonts.nunito(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                            const SizedBox(height: 4),
+                            Text(AppStrings.t(context, 'lightOpenToday'), style: GoogleFonts.nunito(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                          ],
+                        ),
                       ),
-                    ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+                        child: Text(AppStrings.t(context, 'todayPage'), style: GoogleFonts.nunito(fontWeight: FontWeight.w800, fontSize: 12)),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -134,23 +126,17 @@ class LightScreen extends StatelessWidget {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                  child: Material(
-                    color: AppColors.papers[0],
-                    borderRadius: BorderRadius.circular(22),
-                    child: InkWell(
-                      onTap: AppTabs.goSpaces,
-                      borderRadius: BorderRadius.circular(22),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(AppStrings.t(context, 'tomorrowSaved'), style: GoogleFonts.nunito(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.primary)),
-                            const SizedBox(height: 4),
-                            Text(notes.tomorrowLine ?? '', maxLines: 2, overflow: TextOverflow.ellipsis, style: GoogleFonts.nunito(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                          ],
-                        ),
-                      ),
+                  child: LumenPaper(
+                    fill: AppColors.papers[0],
+                    onTap: AppTabs.goSpaces,
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(AppStrings.t(context, 'tomorrowSaved'), style: GoogleFonts.nunito(fontSize: 12, fontWeight: FontWeight.w800, color: context.lumenAccent)),
+                        const SizedBox(height: 4),
+                        Text(notes.tomorrowLine ?? '', maxLines: 2, overflow: TextOverflow.ellipsis, style: GoogleFonts.nunito(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                      ],
                     ),
                   ),
                 ),
@@ -158,7 +144,7 @@ class LightScreen extends StatelessWidget {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(22, 22, 22, 10),
-                child: Text(AppStrings.t(context, 'lightWarm'), style: GoogleFonts.nunito(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.primary, letterSpacing: 0.4)),
+                child: Text(AppStrings.t(context, 'lightWarm'), style: GoogleFonts.nunito(fontSize: 13, fontWeight: FontWeight.w800, color: context.lumenAccent, letterSpacing: 0.4)),
               ),
             ),
             if (warm.isEmpty)
@@ -244,7 +230,7 @@ class _DayBar extends StatelessWidget {
   Widget build(BuildContext context) {
     const labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     final h = day.count == 0 ? 10.0 : (18.0 + day.count * 12).clamp(18.0, 64.0);
-    final fill = Color.lerp(AppColors.border, AppColors.primary, day.count == 0 ? 0.15 : 0.35 + day.warmth * 0.65)!;
+    final fill = Color.lerp(AppColors.border, context.lumenAccent, day.count == 0 ? 0.15 : 0.35 + day.warmth * 0.65)!;
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
@@ -263,7 +249,7 @@ class _DayBar extends StatelessWidget {
           style: GoogleFonts.nunito(
             fontSize: 11,
             fontWeight: day.isToday ? FontWeight.w800 : FontWeight.w600,
-            color: day.isToday ? AppColors.primary : AppColors.textMuted,
+            color: day.isToday ? context.lumenAccent : AppColors.textMuted,
           ),
         ),
       ],
@@ -280,19 +266,16 @@ class _CountPaper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: paper,
-      borderRadius: BorderRadius.circular(22),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('$count', style: GoogleFonts.nunito(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-            const SizedBox(height: 2),
-            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.nunito(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
-          ],
-        ),
+    return LumenPaper(
+      fill: paper,
+      padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('$count', style: GoogleFonts.nunito(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+          const SizedBox(height: 2),
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.nunito(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+        ],
       ),
     );
   }
@@ -309,23 +292,16 @@ class _WarmPaper extends StatelessWidget {
   Widget build(BuildContext context) {
     final warmth = LumenNote.warmth(note);
     final paper = LumenNote.wash(NoteMood.of(note.mood).paper(AppColors.paperAt(note.color, extras: extras)), warmth);
-    return Material(
-      color: paper,
-      borderRadius: BorderRadius.circular(22),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(note.preview, maxLines: 2, overflow: TextOverflow.ellipsis, style: GoogleFonts.nunito(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary, height: 1.2)),
-              const SizedBox(height: 6),
-              Text(LumenNote.warmthLabel(warmth), style: GoogleFonts.nunito(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.primary)),
-            ],
-          ),
-        ),
+    return LumenPaper(
+      fill: paper,
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(note.preview, maxLines: 2, overflow: TextOverflow.ellipsis, style: GoogleFonts.nunito(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary, height: 1.2)),
+          const SizedBox(height: 6),
+          Text(LumenNote.warmthLabel(warmth), style: GoogleFonts.nunito(fontSize: 11, fontWeight: FontWeight.w800, color: context.lumenAccent)),
+        ],
       ),
     );
   }
