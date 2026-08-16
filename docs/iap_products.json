@@ -1,0 +1,17 @@
+{
+  "app": "Lumen",
+  "package": "com.LumenMNG.Lumen",
+  "products": [
+    { "id": "lmn_pack_1", "type": "consumable", "coins": 50 },
+    { "id": "lmn_pack_2", "type": "consumable", "coins": 100 },
+    { "id": "lmn_pack_3", "type": "consumable", "coins": 200 },
+    { "id": "lmn_pack_4", "type": "consumable", "coins": 350 },
+    { "id": "lmn_pack_5", "type": "consumable", "coins": 500 },
+    { "id": "lmn_pack_6", "type": "consumable", "coins": 750 },
+    { "id": "lmn_pack_7", "type": "consumable", "coins": 1000 },
+    { "id": "lmn_pack_8", "type": "consumable", "coins": 1500 },
+    { "id": "lmn_pack_9", "type": "consumable", "coins": 2200 },
+    { "id": "lmn_pack_10", "type": "consumable", "coins": 3000 },
+    { "id": "lmn_remove_ads", "type": "non_consumable" }
+  ]
+}
